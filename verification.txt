@@ -1,0 +1,19 @@
+Exact enumeration: strict orders, identity endowments, all priorities.
+n=1 profiles=1 distinct_nonidentical_SD_outcomes_summed=0 IR_PE_nonTTC=0 max_min_block=0 max_max_block=0
+n=2 profiles=4 distinct_nonidentical_SD_outcomes_summed=2 IR_PE_nonTTC=0 max_min_block=0 max_max_block=0
+  d=2 both directions gap=0 ratio=1
+  maximum positive Borda ratio both ways=1
+n=3 profiles=216 distinct_nonidentical_SD_outcomes_summed=372 IR_PE_nonTTC=48 max_min_block=2 max_max_block=2
+  d=2 both directions gap=1 ratio=5/4
+  d=3 both directions gap=2 ratio=3/2
+  maximum positive Borda ratio both ways=4/3
+n=4 profiles=331776 distinct_nonidentical_SD_outcomes_summed=1507968 IR_PE_nonTTC=261504 max_min_block=3 max_max_block=3
+  d=2 both directions gap=2 ratio=7/5
+  d=3 both directions gap=4 ratio=9/5
+  d=4 both directions gap=5 ratio=2
+  maximum positive Borda ratio both ways=3/2
+331997 profiles passed feasibility, IR, PE, strict core, unilateral menus and SD checks.
+Only IR and PE outcomes require block enumeration to certify core uniqueness.
+4032 directional witnesses passed for every 2 <= d <= n <= 64.
+1953 chains passed for every 2 <= k < n <= 64. All coalition trades checked directly for n=3..8.
+PASS

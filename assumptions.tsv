@@ -1,0 +1,14 @@
+id	assumption	scope	consequence_or_boundary	Lean_anchor
+A01	Finite set of owners, one distinct endowed house each, no money	All results	Houses are indexed by original owner. Allocations are permutations.	Profile,Rule,valid
+A02	Strict total orders on every house including own	All results	Injective natural scores may have gaps. A smaller score means a better house.	Profile,loss_set
+A03	Full product of admissible reports, deterministic direct rule	Characterization	IR and PE hold at all profiles. Truthful reporting weakly dominates each unilateral report. No minimum population.	SP,request,ma
+A04	Cycles may be executed in any legal nonempty batch	TTC	A batch permutes its own endowments, selecting favorites among remaining owners. Empty market allowed.	Run,schedule,terminates,run_eq_ttc
+A05	Weak gains for every member and a strict gain for some member using endowed houses	Strict core	Outsiders have no veto. This convention is needed for core uniqueness.	Blocks,Core,unique_core
+A06	All participants must gain strictly, coalition nonempty	Ordinary core	Only existence is asserted. The strict-core uniqueness result has a different blocking convention.	shapley_scarf
+A07	Deterministic priority with no ties, unassigned houses freely available	Serial dictatorship	No IR requirement on SD. Priorities are held fixed within one comparison.	SD,serial_unique,SD.efficient
+A08	One-based ordinal rank, summed with equal weights	Rank bounds	Report gaps ignored. Positive denominators for nonempty markets.	loss,cost,rank_range,individual
+A09	At least two owners, distance d from 2 through n	Sharp bounds	Each maximum ranges over full profiles, endowments and priorities. Endowments can differ between the two directional witnesses.	frontier,distortion,both_directions,sd_ttc_bounds
+A10	Positive Borda points n through 1	Welfare	Linear aggregate welfare. Ratio is specific to this normalization.	welfare,welfare_bound,welfare_endpoint
+A11	IR and PE at the given profile, outcome different from TTC	Blocking sizes	Nonempty class only for n at least 3. No SP premise and no exchange length limit.	detectable,spectrum,unique_block
+A12	Exact finite enumeration	Python only	All profiles through n=4. Witness families through n=64. Direct internal permutation enumeration for chains through n=8.	verify.py
+A13	Lean kernel and pinned library, classical reasoning permitted	All formal statements	Only propext, Classical.choice and Quot.sound allowed. No dependence on Python results.	Audit.lean

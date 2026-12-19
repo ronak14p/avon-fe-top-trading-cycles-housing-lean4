@@ -1,0 +1,430 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.08in,headheight=15pt,headsep=19pt,footskip=29pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,fancyhdr}
+\usepackage{tikz,pgfplots}
+\pgfplotsset{compat=1.18}
+\definecolor{ink}{HTML}{143044}
+\definecolor{jade}{HTML}{006F67}
+\definecolor{rust}{HTML}{A64620}
+\definecolor{mist}{HTML}{EAF4F1}
+\usepackage[colorlinks=true,linkcolor=jade,urlcolor=jade,citecolor=jade,
+pdftitle={How far can efficient housing allocations disagree?},
+pdfsubject={Top trading cycles, aggregate ranks and blocking coalitions}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{ink}Housing markets \enspace / \enspace Top trading cycles}
+\fancyhead[R]{\small\sffamily\color{jade}Formal economics}
+\fancyfoot[L]{\footnotesize\sffamily\color{ink}Aggregate rank and coalition size}
+\fancyfoot[R]{\small\sffamily\color{ink}\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\setlength\parindent{1.2em}\setlength\parskip{3pt}
+\setlength\emergencystretch{1.8em}
+\linespread{1.12}\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\topic}[1]{\clearpage{\color{ink}\section{#1}}}
+\newcommand{\sub}[1]{\par\medskip\noindent{\bfseries\color{jade}#1}\quad}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\T}{T}
+\newcommand{\D}{D}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\loss}{\ell}
+\newcommand{\pref}{\succ}
+\newcommand{\wpref}{\succeq}
+\newcommand{\cert}[1]{\par\vfill\noindent\textcolor{jade}{\rule{\linewidth}{.45pt}}\par
+\noindent{\footnotesize\sffamily\color{ink}Lean declarations\quad #1}\par}
+\newcommand{\figtext}[2]{\par\smallskip\noindent\begin{minipage}{\linewidth}\small
+\textbf{\color{jade}Figure #1.} #2\end{minipage}\par\medskip}
+\begin{document}
+\thispagestyle{plain}
+\noindent{\color{jade}\sffamily\bfseries MARKET DESIGN \quad / \quad RESEARCH ARTICLE}\par
+\vspace{12pt}
+\noindent{\color{ink}\LARGE\bfseries How far can efficient housing\\[3pt]allocations disagree?}\par
+\medskip
+\noindent{\large\color{jade}Top trading cycles, aggregate ranks and blocking coalitions}\par
+\bigskip
+\noindent\textbf{Abstract.}
+Two efficient allocations can differ on very few households and still have different aggregate ranks. We determine the largest possible difference given the number of households that move. In an $n$-owner market with strict preferences, if top trading cycles and serial dictatorship differ at $d\ge 2$ agents, either rule can have total rank up to
+\[
+   G(n,d)=\frac{(d-1)(2n-d)}{2}-1
+\]
+above the other. The exact maximum ratio is $1+G(n,d)/(n+1)$. The same examples attain both bounds. With positive Borda points the unrestricted maximum welfare ratio is $2(n-1)/n$. Separately, for each $2\le k<n$ there exists an individually rational, Pareto efficient allocation whose only weakly blocking coalition has size $k$. Detecting every departure from the strict core can therefore require inspecting groups of $n-1$ owners. Lean proofs cover all finite sizes. Direct enumeration supplies an independent finite check.
+
+\sub{Why condition on disagreement?}
+Suppose a housing office changes its allocation procedure and learns that only two households would exchange assignments. In a market of a hundred, one household can lose ninety-nine rank positions while the other gains just one. Efficiency rules out a unanimous improvement, but it places little restriction on the size of a particular loss. Counting the households that move is informative only together with a bound on how far their ranks can move.
+
+\sub{Two distinct comparisons}
+The welfare calculation compares two rules on one profile, allowing serial dictatorship to disregard property rights. The stability calculation imposes those rights through individual rationality and compares an arbitrary efficient allocation with the endowments available to a coalition. A coalition may need many participants even when only one of them would strictly benefit. The construction below makes that dependence exact.
+
+\medskip\noindent
+\textit{Keywords.} Housing markets, strict core, strategy-proofness, rank distortion.\\
+\textit{JEL.} C71, C78, D47.
+\topic{Ownership, preferences and welfare}
+Let $N$ be finite, $|N|=n$. Each agent owns one distinct house. Name the house by its original owner, so an allocation is a permutation $x:N\to N$. Every house is ranked, including the agent's own. Write $p_i(h)$ for an injective natural-number score with smaller values preferred. Thus $h\wpref_i g$ means $p_i(h)\le p_i(g)$. Every strict linear order admits such a representation. Gaps in the scores carry no welfare information. Ownership is fixed across reports, and no payment or outside option is available.
+
+\sub{Rights and improvements}
+An allocation is individually rational (IR) if $x(i)\wpref_i i$ for all $i$. It is Pareto efficient (PE) if any permutation $y$ with $y(i)\wpref_i x(i)$ for all $i$ equals $x$. Strictness makes this equivalent to the usual definition. A deterministic direct rule $F$ is strategy-proof (SP) if, whenever $p$ and $q$ agree outside $i$,
+\[
+                 F(p)(i)\wpref_i F(q)(i)
+                 \qquad\text{under the order at }p_i .
+\]
+Reports range over the full product domain. In particular an agent can place any given house first and her endowment immediately below it.
+
+\sub{Coalitional rights}
+A set $S$ weakly blocks $x$ if some permutation $y$ maps $S$ into itself, all its members weakly prefer $y(i)$ to $x(i)$ and at least one strictly prefers it. Finiteness gives $y(S)=S$. Conversely any internal permutation extends by the identity elsewhere. Outsiders need no compensation. The \emph{strict core} excludes these blocks. The ordinary core excludes only nonempty coalitions that strictly improve every member. The distinction is essential for uniqueness \cite{rp}.
+
+\sub{Ordinal cost}
+Use one-based ranks and their sum
+\[
+  r_i(h)=1+\#\{g:p_i(g)<p_i(h)\},\quad
+  C(x)=\sum_{i\in N} r_i(x(i)),\quad
+  d(x,y)=\#\{i:x(i)\ne y(i)\}.
+\]
+A lower cost is better. This gives each adjacent rank change the same weight. Positive affine rescaling of total cost preserves differences up to scale, but a translation changes cost ratios. Our ratio uses precisely the normalization above. Mean rank gives the same ratio and divides the additive gap by $n$ when $n>0$. We make no claim about utility intensities.
+
+\cert{Profile, Rule, IR, PE, SP, Blocks, Core, loss\_set, cost, diff}
+
+\topic{A clock for top trading cycles}
+In the housing model of Shapley and Scarf \cite{ss}, Gale's top trading cycles (TTC) procedure asks each remaining owner to point to the owner of her favorite remaining house. Execute a directed cycle by giving each member the house she points to. Remove those owners and their endowments. A self-loop keeps an endowment. One can remove multiple disjoint cycles together.
+
+\begin{theorem}[Finite execution]
+Every finite profile admits a permutation $x$ and a clock $t:N\to\mathbb N$ with $t_i<n$ for every owner and
+\begin{equation}
+ t_{x(i)}=t_i,\qquad
+ t_i\le t_j\ \Longrightarrow\ x(i)\wpref_i j .
+ \label{clock}
+\end{equation}
+These conditions describe legal batches of cycle trades, allowing idle clock values.
+\end{theorem}
+\begin{proof}
+Within a nonempty residual set $R$, let $f$ be the favorite-house map. Choose a smallest nonempty $B\subseteq R$ with $f(B)\subseteq B$. The set $R$ is a candidate. The image $f(B)$ is itself nonempty and forward closed. Minimality gives equality, so $f$ permutes $B$. Any one cycle would be forward closed, hence this minimal choice is a single cycle.
+
+Recursively solve $R\setminus B$, fixing all other owners outside that residual problem. Combine $f$ on $B$ with this residual permutation off $B$. The two images are disjoint, giving a bijection. Assign time zero to $B$ and add one to each later exit time. The residual cardinality strictly falls, so the largest time used on $R$ is below $|R|$. The empty residual problem uses the identity.
+
+Conversely, each time layer in \eqref{clock} is permuted internally. The houses still available are exactly those in this and later layers. The second condition makes every edge a favorite. The cycle decomposition of the layer therefore implements the clock.
+\end{proof}
+
+\begin{center}
+\begin{tikzpicture}[>=stealth,link/.style={->,thick,jade},node distance=19mm,
+ agent/.style={draw=ink,circle,minimum size=7mm,fill=mist}]
+\node[agent](a){0};\node[agent,xshift=25mm](b){1};
+\node[agent,xshift=50mm](c){2};\node[agent,xshift=75mm](d){3};
+\draw[link] (a) to[bend left=25] (b);
+\draw[link] (b) to[bend left=25] (a);
+\draw[->,rust,thick] (c)--(b);
+\draw[link] (d)--(c);
+\draw[link,dashed] (c) to[bend left=28] (d);
+\end{tikzpicture}
+\end{center}
+\figtext{1}{Owners 0 and 1 trade first. Owner 2 initially points to 1 and then to 3 (dashed), completing the second trade with 3.}
+\cert{cycle, schedule, terminates, Run, ttc\_run, valid}
+
+\topic{Stability, uniqueness and truthful reports}
+\begin{theorem}[Strict core and incentives {\cite{rp,roth}}]
+Every execution produces the same allocation $\T(p)$. This allocation is the unique strict-core member. It satisfies IR and PE, and the rule is SP.
+\end{theorem}
+\begin{proof}
+Fix an execution $(x,t)$. Each agent could have kept her house, by \eqref{clock} with $j=i$. If a coalition $S$ weakly improves via $y$, each $i\in S$ satisfies $t_{y(i)}\le t_i$. Indeed, a later house was available when $i$ left, so it could weakly improve only by equalling $x(i)$, whose time is $t_i$. A strict improvement requires a strictly earlier house. But
+\[
+                   \sum_{i\in S}t_{y(i)}=\sum_{i\in S}t_i .
+\]
+This rules out a block. In particular, taking the grand coalition proves PE. Excluding every weak block also establishes ordinary core nonemptiness.
+
+For uniqueness and incentives we need a statement about two profiles. Let $y$ be any strict-core allocation at $q$. Suppose all owners with $t_i<k$ have the same report at $p$ and $q$. We claim
+\begin{equation}
+                  t_i<k\ \Longrightarrow\ y(i)=x(i).       \label{prefix}
+\end{equation}
+Otherwise take the first time $u<k$ of disagreement. Earlier owners receive exactly their houses under $x$, exhausting all houses of earlier layers. Hence every $i$ in layer $u$ receives under $y$ a house available at $u$. The entire layer can implement $x$ internally. Its members still have the same preferences, so all weakly gain and at least one strictly gains. This contradicts stability of $y$ at $q$. Setting $q=p$ proves uniqueness and independence from the order of cycle removal.
+
+Finally let only agent $i$ change her report and put $k=t_i$. If the new outcome gave her a strictly better house under her true order, its owner would have exited before $k$. Equation \eqref{prefix} already assigns that house to the same earlier recipient as before. Bijection rules out a second recipient.
+\end{proof}
+
+\sub{Scope of the argument}
+An agent need not preserve either her departure time or the set of agents leaving with her. Only earlier assignments are protected in this proof. The sum argument uses ownership times, which are unchanged by an internal permutation in aggregate, even if the coalition crosses several rounds.
+\cert{Run.stable, shapley\_scarf, Run.prefix\_fixed, unique\_core, rational, efficient, strategyproof}
+\topic{A characterization on the full domain}
+\begin{theorem}[Ma {\cite{ma}}]
+For any fixed finite set of owners, a deterministic rule on all strict profiles assigning a permutation at every profile is IR, PE and SP if and only if it equals TTC.
+\end{theorem}
+\begin{proof}
+The forward implication follows by comparing two such rules $F$ and $H$, one of which can be TTC. We adapt Sethuraman's minimality argument \cite{seth}. If the rules differ, choose a disagreement profile minimizing
+\[
+                            M(p)=\sum_i p_i(i).
+\]
+This is a natural number, even though the score representations are unbounded. Write $x=F(p)$ and $y=H(p)$.
+
+\emph{Step 1.} At each disagreement one assignment is the endowment. To see this, assume $x(i)\pref_i y(i)$, interchanging rules if necessary. IR implies $x(i)\ne i$. If $p_i(i)>1$, let $i$ submit a new report with $x(i)$ at score zero, $i$ at one and every other house at its old score plus two. At the new profile $q$, SP of $F$ evaluated with this new preference forces $F(q)(i)=x(i)$, since the old report obtains that top house. Minimality gives $F(q)=H(q)$. Reporting $q_i$ would then strictly improve $i$ under $H$ at $p$, contradicting SP. Thus $p_i(i)\le1$. The inequalities
+\[
+                       p_i(x(i))<p_i(y(i))\le p_i(i)
+\]
+force $y(i)=i$ by injectivity.
+
+\emph{Step 2.} Combine the favorable assignments. Set $B=\{i:x(i)\ne i,\ y(i)=i\}$. For $j\in B$, put $i=x^{-1}(j)$. Then $i\ne j$ and $x(i)\ne i$. If $y(i)=x(i)$, house $j$ would have two recipients under $y$. Step 1 forces $y(i)=i$, so $i\in B$. Thus $x^{-1}(B)\subseteq B$ and finiteness gives $x(B)=B$. Using $x$ on $B$ and $y$ elsewhere is feasible. By IR and Step 1 this permutation weakly improves both allocations. Efficiency forces equality to both, a contradiction. The reverse implication is Theorem 2.
+\end{proof}
+
+\sub{Reports and orders}
+Using scores permits distinct reports encoding the same order. The argument even excludes dependence on these redundant labels. An ordinal rule lifts by forgetting score gaps, and \eqref{clock} determines TTC from order comparisons alone. No lower bound on the population is needed.
+\cert{request, small\_report, stationary, closed\_moves, splice, ma}
+
+\topic{Serial choices and the role of endowments}
+Given injective priority numbers $\pi_i$, serial dictatorship (SD) lets agents choose their favorite unassigned house, in increasing priority order. For a proposed output $x$ the complete transcript test is
+\begin{equation}
+             x(j)\pref_i x(i)\quad\Longrightarrow\quad\pi_j<\pi_i .
+             \label{sd}
+\end{equation}
+Indeed, the houses assigned to agents of priority at least $\pi_i$ are precisely those available to $i$. The test allows an arbitrary initial ownership vector and takes no account of it in the picking order.
+
+\begin{lemma}
+Each priority has exactly one SD output, and it is PE.
+\end{lemma}
+\begin{proof}
+Start from any permutation. Process priority values in order. At each occupied value, swap the current agent's house with the favorite among agents still to choose. The pool of houses left by earlier agents stays fixed. This establishes \eqref{sd} by induction, allowing gaps in priority values. Two outputs cannot first disagree at some picker, who would then have selected two different favorites from the same pool.
+
+If $y$ weakly improves $x$, the permutation $z=x^{-1}\circ y$ satisfies $\pi_{z(i)}\le\pi_i$, strictly when $z(i)\ne i$. Summing eliminates every strict inequality, giving $x=y$.
+\end{proof}
+
+\begin{lemma}[Implementation by ownership]
+Suppose $x$ and $y$ are SD outputs for the same physical preferences under possibly different orders. Give each agent $i$ initial ownership of physical house $x(i)$. Then TTC implements $x$ and the other order still implements $y$.
+\end{lemma}
+\begin{proof}
+Name physical house $x(j)$ by its owner $j$. The new score profile is $q_i(j)=p_i(x(j))$. The identity satisfies \eqref{clock} at $q$ using the priority for $x$, by \eqref{sd}. Uniqueness gives TTC. The second assignment becomes $x^{-1}\circ y$, which satisfies \eqref{sd} for the second priority. This change of house names preserves each physical rank and the disagreement set.
+\end{proof}
+
+\sub{Interpretation}
+This is a deterministic construction for a given pair of orders. The initial property rights stay fixed within each comparison. The endowments used to attain the two opposite extremes may differ. The model is the all-owner case of the environment studied by Abdulkadiroğlu and Sönmez \cite{as}. New applicants and vacant houses require additional rules.
+\cert{extend\_picks, serial\_unique, SD.efficient, implement, transport, transport\_cost, attain}
+
+\topic{The rank bound at fixed disagreement}
+\begin{theorem}[Distance-dependent frontier]\label{front}
+Fix $2\le d\le n$. Let $(x,y)$ denote the TTC and SD outputs in either order. Over strict profiles, initial endowments and priorities with $d(x,y)=d$,
+\[
+  \max \big[C(x)-C(y)\big]=G(n,d),\qquad
+  \max\frac{C(x)}{C(y)}=1+\frac{G(n,d)}{n+1},
+  \qquad G(n,d)=\frac{(d-1)(2n-d)}{2}-1 .
+\]
+The upper bounds require only that $x$ be PE and $y$ be feasible.
+\end{theorem}
+\begin{proof}[Proof of the upper bounds]
+For each agent let $\loss_i(x)=r_i(x(i))-1$. Draw an arrow from $i$ to $j$ if $i$ prefers $x(j)$ to $x(i)$. The outdegree of $i$ is $\loss_i(x)$ since $x$ is bijective. There are no loops and both directions cannot occur between two agents, by efficiency of $x$ and the opportunity to swap. For any $B$ of size $b$,
+\begin{equation}
+          \sum_{i\in B}\loss_i(x)
+          \le \binom b2 + b(n-b).
+          \label{edges}
+\end{equation}
+The first term counts possible internal arrows. The second counts every possible arrow from $B$ to its complement.
+
+Some agent $a$ prefers $x(a)$ to $y(a)$, since otherwise $y$ would Pareto dominate $x$. Remove $a$ from the set of disagreements to form $B$, with $b=d-1$. Unchanged agents cancel. Agent $a$ contributes at most $-1$, and losses under $y$ are nonnegative. Thus
+\begin{align*}
+ C(x)-C(y)
+ &\le -1+\sum_{i\in B}\loss_i(x)\\
+ &\le -1+\tbinom b2+b(n-b)=G(n,d).
+\end{align*}
+Agent $a$ receives at best second choice under $y$, so $C(y)\ge n+1$. Since $G(n,d)\ge0$, division gives the ratio bound.
+\end{proof}
+
+\sub{Where equality can occur}
+Equality in the additive bound requires exactly one agent favoring $x$, by one position. Everyone else who changes must receive a first choice under $y$. All arrows from $B$ to its complement must be present, and every internal pair must contribute one arrow. A directed cycle would allow a Pareto improvement. Thus the internal arrows follow a total order. These requirements suggest the construction on the next page.
+\cert{loss\_lt, no\_pair, count\_edges, edge\_bound, frontier, distortion, sd\_ttc\_bounds}
+
+\topic{Simultaneous attainment}
+Write $N=\{0,\ldots,n-1\}$, $b=d-1$, $B=\{1,\ldots,b\}$ and $U=\{b+1,\ldots,n-1\}$. Empty lists are allowed. Use two allocations
+\[
+ X(i)=i,\qquad
+ Y(i)=\begin{cases}
+ b & i=0,\\
+ i-1 & i\in B,\\
+ i & i\in U .
+ \end{cases}
+\]
+Take as a base list $L$ the sequence $0$, then $U$ in increasing order, then $B$ in increasing order. Agent zero places $0,b$ first. Each positive agent places $Y(i)$ first. Complete every list from $L$ after removing the houses already listed.
+
+\begin{proof}[Proof of attainment in Theorem \ref{front}]
+Use $L$ as a picking order. Agent zero and the agents in $U$ keep their favorite houses. Each agent $i$ in $B$ finds her favorite $i-1$ gone. The first remaining item in the base list is $i$. This implements $X$. If all positive agents pick first, their favorites are distinct, and zero takes $b$ last. This implements $Y$ with $C(Y)=n+1$.
+
+Under $X$, agent $i\in B$ prefers exactly the houses of $U$ and $0,\ldots,i-1$ to her assignment. Consequently her loss is $|U|+i$. Summing gives $b(n-b)+\binom b2$ and all other losses vanish. The assignments differ exactly on $\{0\}\cup B$. Lemma 5 implements either as TTC, preserving the other as SD. This proves simultaneous attainment of both maxima in either direction.
+\end{proof}
+
+\begin{center}
+\small
+\begin{tabular}{clccrr}
+\toprule
+Owner & Preference list & $X$ & $Y$ & $r_i(X(i))$ & $r_i(Y(i))$\\
+\midrule
+0 & $0,3,4,5,1,2$ &0&3&1&2\\
+1 & $0,4,5,1,2,3$ &1&0&4&1\\
+2 & $1,0,4,5,2,3$ &2&1&5&1\\
+3 & $2,0,4,5,1,3$ &3&2&6&1\\
+4 & $4,0,5,1,2,3$ &4&4&1&1\\
+5 & $5,0,4,1,2,3$ &5&5&1&1\\
+\midrule
+ & Total rank &&&18&7\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent\textbf{Example.} With $n=6$ and $d=4$, the two unchanged agents still matter. Their houses add two units of loss to each of the three agents in $B$. The maximum difference is $11$ and the maximum ratio is $18/7$.
+\cert{rot, family, edge, bad\_sd, good\_sd, changes, good\_cost, bad\_cost, both\_directions}
+\topic{What the distance restriction buys}
+The unrestricted maximum occurs at complete disagreement. The marginal increase from permitting one additional change is
+\[
+                   G(n,d+1)-G(n,d)=n-d \qquad (2\le d<n).
+\]
+Thus the same formula applies when a planner has only an upper bound on distance, provided it is at least two. Permutations cannot differ on a single agent. If a cap rules out two changes, the outcomes coincide.
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=.91\linewidth,height=6cm,
+ xlabel={Agents reassigned $d$},ylabel={Maximum excess total rank},
+ xmin=1.5,xmax=12.5,ymin=0,ymax=70,
+ xtick={2,3,...,12},ytick={0,10,...,70},axis lines*=left,
+ tick label style={font=\small},label style={font=\small},
+ ymajorgrids,grid style={black!10},axis line style=ink,tick style=ink,
+ legend style={draw=none,font=\small,at={(.03,.97)},anchor=north west}]
+\addplot[jade,thick,mark=*,mark size=2pt,domain=2:12,samples=11] {(x-1)*(24-x)/2-1};
+\addlegendentry{$n=12$}
+\addplot[rust,thick,mark=square*,mark size=2pt,domain=2:8,samples=7] {(x-1)*(16-x)/2-1};
+\addlegendentry{$n=8$}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\figtext{2}{Each marker is attainable in both directions. At distance two the frontier is $n-2$. At distance $n$ it is $\binom n2-1$. Lines connect integer observations.}
+
+\sub{Unrestricted comparison}
+For $n\ge2$, substituting $d=n$ yields
+\[
+                \max [C(x)-C(y)]=\frac{n(n-1)}2-1,\qquad
+                \max C(x)/C(y)=n/2 .
+\]
+The unrestricted ratio agrees with the efficiency bound in Ortega et al.\ \cite{ortega}. The distance condition identifies how much of that extreme remains when some assignments must agree. For any fixed $d\ge2$ the maximum ratio tends to $d$ as $n$ grows. For $d=n$ it grows linearly. With two agents both costs coincide even if assignments differ. With one agent the only possible ratio is one.
+
+\sub{Individual ranks}
+No individual can lose more than $n-1$ positions. At $d=n$, agent $n-1$ in the construction goes between first and last choice. This is a different statistic from the ratio of total ranks. Neither statistic identifies cardinal surplus.
+\cert{global\_rank, endpoint, capacity\_bound, both\_directions}
+
+\topic{Positive Borda welfare}
+One can also express ranks as welfare points. Award $n$ points for first choice, $n-1$ for second, down to one point for last choice. Write
+\[
+       W(x)=\sum_i(n+1-r_i(x(i)))=n(n+1)-C(x).
+\]
+The reversal preserves the size of additive differences. In particular the largest welfare gain at distance $d$ is again $G(n,d)$, in either direction. Ratios have a different denominator.
+
+\begin{theorem}[Welfare ratio]
+For $n\ge2$, the maximum of $W(y)/W(x)$, with TTC and SD in either order and no distance restriction, is $2(n-1)/n$.
+\end{theorem}
+\begin{proof}
+Take $B=N$ in \eqref{edges}. This yields $C(x)\le n(n+1)/2$, hence $W(x)\ge n(n+1)/2$. Equal allocations give a ratio of one. Otherwise use the global additive bound to obtain
+\begin{align*}
+  \frac{W(y)}{W(x)}
+  &=1+\frac{C(x)-C(y)}{W(x)}\\
+  &\le 1+\frac{n(n-1)-2}{n(n+1)}
+   =\frac{2(n-1)}{n}.
+\end{align*}
+At $d=n$ the high-cost allocation in the construction has total rank $n(n+1)/2$ and the low-cost allocation has total rank $n+1$. Thus their welfare levels are $n(n+1)/2$ and $n^2-1$, respectively. Both inequalities are tight. Lemma 5 again permits either assignment to be TTC.
+\end{proof}
+
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule
+Owners & Maximum gap & Rank cost ratio & Welfare ratio\\
+\midrule
+2 & 0 & $1$ & $1$\\
+3 & 2 & $3/2$ & $4/3$\\
+4 & 5 & $2$ & $3/2$\\
+10 & 44 & $5$ & $9/5$\\
+100 & 4,949 & $50$ & $99/50$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\sub{Choice of baseline}
+These two ratios describe the same physical comparisons. While rank cost can differ by an unbounded factor, the positive Borda ratio stays below two. Subtracting a point from each house would alter the latter ratio. The normalization matters even with exactly the same preference lists, priorities and endowments.
+\cert{triangular, complement, welfare\_bound, welfare\_endpoint, rank\_range, individual}
+\topic{When a single coalition can block}
+\begin{theorem}[Spectrum of unique blockers]
+Every IR, PE allocation $x\ne\T(p)$ has a weak block, and each blocking set has size between $2$ and $n-1$. For every $2\le k<n$, some such allocation has exactly one blocking set, of size $k$.
+\end{theorem}
+\begin{proof}
+Strict-core uniqueness supplies a block. A singleton cannot block by IR and the grand coalition cannot block by PE. For sharpness, number agents from zero and put $b=k-1$. Each positive agent ranks $i-1$ first and her own house second. Agent zero ranks $b$ first and $n-1$ second. Complete each ranking arbitrarily. Set $x(0)=n-1$ and $x(i)=i-1$ for $i>0$. This allocation is IR. It is efficient since all positive agents receive first choices, fixing the remaining house for zero.
+
+Only zero can strictly gain and must receive $b$. Every positive participant must keep her current assignment. Therefore the coalition must contain $b$, who requires $b-1$, and so on down to zero. These $k$ agents can execute that cycle using just their endowments. If a larger index participates, let $j>b$ be the smallest such index. Since $j$ must receive $j-1$, closure forces $j=b+1$. But house $b$ is already required by zero. This proves uniqueness. Existence of a block excludes TTC.
+\end{proof}
+
+\begin{center}
+\begin{tikzpicture}[>=stealth]
+\foreach \i in {0,...,6}{
+ \node[circle,draw=ink,minimum size=7mm,fill=mist] (v\i) at (1.31*\i,0) {\i};}
+\foreach \i/\j in {1/0,2/1,3/2,4/3,5/4,6/5}
+ {\draw[->,thick,ink](v\i)--(v\j);}
+\draw[->,thick,jade](v0) to[bend left=32] node[above,font=\small]{strict gain} (v3);
+\draw[->,dashed,thick,rust](v0) to[bend right=15] node[below,font=\small]{current assignment of 0} (v6);
+\end{tikzpicture}
+\end{center}
+\figtext{3}{For seven owners and $k=4$, only $\{0,1,2,3\}$ blocks. The three positive members keep their houses under $x$, while zero claims 3 instead of 6.}
+
+\sub{Detection threshold}
+At $k=n-1$ this proves both that the largest possible block has size $n-1$ and that the worst-case \emph{smallest} block has that size. The example lies in the ordinary core since only one agent can strictly improve. For $n\le2$ there is no IR and PE departure from TTC. No extremum over an empty family is intended.
+\cert{block\_size, detectable, chain\_block, chain\_forced, chain\_only, spectrum, unique\_block}
+
+\topic{Formal proofs and independent checks}
+The Lean development represents a profile as a family of embeddings into the natural numbers. Feasibility is built into the permutation type. The definition of TTC selects a witness to the finite recursion using classical choice. Every valid execution agrees with that witness. This is a mathematical specification with proofs of termination and uniqueness. The executable implementation used for testing is written separately in Python.
+
+\sub{Checking integer statements}
+The project uses Lean 4.33.1 and a pinned Mathlib revision. The audit lists 74 explicit theorems and 104 declarations overall. The only dependencies reported by the axiom printer are \code{propext}, \code{Classical.choice} and \code{Quot.sound}. In the rank proof, \code{capacity} encodes $b^2+2b(n-b)$. Subtracting $b+2$ yields $2G(n,b+1)$ for $1\le b<n$. The ratio inequalities are multiplied through by positive denominators. The construction uses $\mathrm{Fin}(m+1)$ for $n=m+1$ and makes the two costs explicit. These conventions avoid rounding and handle boundary values exactly.
+
+\sub{Independent enumeration}
+For each strict order profile on one to four owners, the checker removes all TTC cycles at once by repeatedly taking the image of the pointing map within each round. It generates every priority order separately. Intersecting masks of weakly improving permutations identifies the full Pareto set, which agrees with the set of SD outcomes. For each fixed list of other agents' reports, the checker verifies that every true type receives its best house among all attainable reports.
+
+\begin{center}
+\small
+\begin{tabular}{rrrrr}
+\toprule
+$n$ & Profiles & SD alternatives & IR, PE alternatives & Largest minimum block\\
+\midrule
+1&1&0&0&---\\
+2&4&2&0&---\\
+3&216&372&48&2\\
+4&331,776&1,507,968&261,504&3\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent Alternatives exclude TTC and count distinct allocations per profile. The checker enumerates all internal permutations for TTC and every IR, PE alternative. IR and PE are necessary for strict-core membership. For four owners, the ratios at distances two through four are $7/5$, $9/5$ and $2$.
+
+\sub{Larger constructions}
+The checker also tests 4,032 directional rank witnesses and 1,953 coalition examples through 64 owners. Coalition permutations are enumerated directly through eight owners in the latter family. Beyond eight, the code follows the forced path from the unique strict edge. These finite checks complement the universal proofs.
+\cert{Audit.lean and axioms.txt record dependencies. The independent checks are in verify.py.}
+
+\topic{Relation to earlier work}
+Shapley and Scarf \cite{ss} established core existence for indivisible exchange. Roth and Postlewaite \cite{rp} distinguished the two blocking conventions and established the uniqueness result used here. Roth \cite{roth} studied incentives. Our presentation of Ma's theorem \cite{ma} uses the proof strategy of Sethuraman \cite{seth}. A separate Lean formalization in Cslib Frontier \cite{cslib} already treats characterization and serial dictatorship. The present proofs use no imports from that project.
+
+The quantitative contribution is the distance-dependent comparison with a common construction for both directions, together with the spectrum of unique blockers. The unrestricted ratio has a precedent in the school assignment analysis of Ortega et al.\ \cite{ortega}. Our second question differs from restricting exchange lengths in both outcomes and blocks, as in Biró et al.\ \cite{biro}. We permit any feasible initial allocation satisfying IR and PE, then ask which coalitions can overturn it. In particular the allocation used in the proof is itself an $n$-cycle. The results do not extend by assumption to ties, random mechanisms, partial ownership or restricted exchange lengths.
+
+\begingroup\small
+\begin{thebibliography}{10}
+\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}
+\bibitem{as} A. Abdulkadiroğlu and T. Sönmez (1999).
+\href{https://doi.org/10.1006/jeth.1999.2553}{House allocation with existing tenants}.
+\emph{Journal of Economic Theory} 88, 233--260.
+\bibitem{biro} P. Biró, F. Klijn, X. Klimentova and A. Viana (2021).
+\href{https://arxiv.org/abs/2102.00167}{Shapley--Scarf housing markets: Respecting improvement, integer programming, and kidney exchange}. arXiv:2102.00167, Appendix C.
+\bibitem{cslib} Cslib Frontier.
+\href{https://www.cslib.io/cslib-frontier/CslibFrontier/Algorithms/Lean/HousingMarket/Characterization.html}{HousingMarket.Characterization}.
+Lean library documentation, Algorithms / Lean / HousingMarket.
+\bibitem{ma} J. Ma (1994).
+\href{https://www.isid.ac.in/~dmishra/gmdoc/maIJGT1994.pdf}{Strategy-proofness and the strict core in a market with indivisibilities}.
+\emph{International Journal of Game Theory} 23, 75--83.
+\bibitem{ortega} J. Ortega, G. Ziegler, R. P. Arribillaga and G. Zhao (2025).
+\href{https://arxiv.org/abs/2506.11660}{What Pareto-efficiency adjustments cannot fix}.
+arXiv:2506.11660, pp.~9--10.
+\bibitem{roth} A. E. Roth (1982).
+\href{https://doi.org/10.1016/0165-1765(82)90003-9}{Incentive compatibility in a market with indivisible goods}.
+\emph{Economics Letters} 9, 127--132.
+\bibitem{rp} A. E. Roth and A. Postlewaite (1977).
+\href{https://doi.org/10.1016/0304-4068(77)90004-0}{Weak versus strong domination in a market with indivisible goods}.
+\emph{Journal of Mathematical Economics} 4, 131--137.
+\bibitem{seth} J. Sethuraman (2016).
+\href{https://doi.org/10.1016/j.orl.2015.11.010}{An alternative proof of a characterization of the TTC mechanism}.
+\emph{Operations Research Letters} 44, 107--108.
+\bibitem{ss} L. Shapley and H. Scarf (1974).
+\href{https://doi.org/10.1016/0304-4068(74)90033-0}{On cores and indivisibility}.
+\emph{Journal of Mathematical Economics} 1, 23--37.
+\end{thebibliography}
+\endgroup
+\end{document}
